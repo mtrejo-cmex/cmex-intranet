@@ -8,7 +8,7 @@ import AdminCarrusel from './components/admin/AdminCarrusel.jsx';
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
-    <BrowserRouter>
+    <BrowserRouter basename="/portal-canon">
       <Routes>
         <Route path="/" element={<App />} />
         <Route path="/admin" element={<AdminCarrusel />} />
