@@ -1,8 +1,11 @@
 export const createApiClient = (authToken) => {
   const authHeaders = authToken ? { Authorization: `Basic ${authToken}` } : {};
+  const baseUrl = import.meta.env.BASE_URL.replace(/\/$/, '');
 
   const request = async (url, options = {}) => {
-    const res = await fetch(url, {
+    const fullUrl = url.startsWith('/') ? `${baseUrl}${url}` : url;
+
+    const res = await fetch(fullUrl, {
       ...options,
       headers: {
         ...authHeaders,

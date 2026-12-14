@@ -12,6 +12,12 @@ const ESTADO_INICIAL_FORM = {
   imagen: '',
 };
 
+const resolverImagen = (ruta) => {
+  if (!ruta) return '';
+  if (ruta.startsWith('http://') || ruta.startsWith('https://')) return ruta;
+  return `${import.meta.env.BASE_URL}${ruta.replace(/^\//, '')}`;
+};
+
 export default function ComunicadosManager({
   api,
   eventos,
@@ -26,23 +32,27 @@ export default function ComunicadosManager({
   const hoy = new Date().toISOString().split('T')[0];
 
   const handleUploadImagen = async (e) => {
-    const file = e.target.files[0];
+    const file = e.target.files?.[0];
     if (!file) return;
 
     setSubiendoImg(true);
     onNotificar(null);
     try {
       const data = await api.uploadImagen(file);
-      setForm((prev) => ({ ...prev, imagen: data.ruta }));
+      if (data?.ruta) {
+        setForm((prev) => ({ ...prev, imagen: data.ruta }));
+      }
     } catch (err) {
       onNotificar({ tipo: 'danger', texto: err.message });
     } finally {
       setSubiendoImg(false);
+      e.target.value = '';
     }
   };
 
   const handleGuardar = async (e) => {
     e.preventDefault();
+    if (subiendoImg) return;
     setGuardando(true);
     onNotificar(null);
 
@@ -195,6 +205,7 @@ export default function ComunicadosManager({
                     type="file"
                     accept="image/*"
                     hidden
+                    disabled={subiendoImg}
                     onChange={handleUploadImagen}
                   />
                 </label>
@@ -250,13 +261,15 @@ export default function ComunicadosManager({
               <button
                 type="submit"
                 className="btn btn-danger btn-sm rounded-pill px-4 fw-semibold"
-                disabled={guardando}
+                disabled={guardando || subiendoImg}
               >
-                {guardando
-                  ? 'Guardando...'
-                  : editId !== null
-                    ? 'Guardar Cambios'
-                    : 'Publicar Comunicado'}
+                {subiendoImg
+                  ? 'Subiendo imagen...'
+                  : guardando
+                    ? 'Guardando...'
+                    : editId !== null
+                      ? 'Guardar Cambios'
+                      : 'Publicar Comunicado'}
               </button>
               {editId !== null && (
                 <button
@@ -284,7 +297,11 @@ export default function ComunicadosManager({
           <div className="news-carousel position-relative rounded-4 overflow-hidden shadow-sm">
             <div className="news-slide">
               {form.imagen && (
-                <img src={form.imagen} alt="Preview" className="news-bg-img" />
+                <img
+                  src={resolverImagen(form.imagen)}
+                  alt="Preview"
+                  className="news-bg-img"
+                />
               )}
               <div className="news-content">
                 <span className="news-badge">{form.categoria}</span>

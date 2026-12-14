@@ -18,7 +18,8 @@ export default function App() {
 
   // 1. Cargar eventos vigentes desde FastAPI / PostgreSQL
   useEffect(() => {
-    fetch(`/eventos.json?v=${Date.now()}`)
+    const baseUrl = import.meta.env.BASE_URL;
+    fetch(`${baseUrl}eventos.json?v=${Date.now()}`)
       .then((res) => (res.ok ? res.json() : []))
       .then((data) => {
         if (!Array.isArray(data)) return;
@@ -79,6 +80,12 @@ export default function App() {
     }
   };
 
+  const resolverImagen = (ruta) => {
+    if (!ruta) return '';
+    if (ruta.startsWith('http://') || ruta.startsWith('https://')) return ruta;
+    return `${import.meta.env.BASE_URL}${ruta.replace(/^\//, '')}`;
+  };
+
   return (
     <div className="portal-wrapper">
       {/* ENCABEZADO CORPORATIVO */}
@@ -137,7 +144,7 @@ export default function App() {
               <div className="news-slide">
                 {eventos[slideActual]?.imagen && (
                   <img
-                    src={eventos[slideActual].imagen}
+                    src={resolverImagen(eventos[slideActual].imagen)}
                     alt={eventos[slideActual].titulo}
                     className="news-bg-img"
                   />
