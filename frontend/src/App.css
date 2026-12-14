@@ -1,0 +1,398 @@
+:root {
+  --canon-red: #cc0000;
+  --canon-red-dark: #990000;
+  --canon-bg: #f5f6f8;
+  --canon-dark: #1a1d20;
+  --card-border: #e5e8ec;
+}
+
+body {
+  background-color: var(--canon-bg);
+  font-family:
+    'Segoe UI',
+    system-ui,
+    -apple-system,
+    sans-serif;
+  color: #212529;
+  margin: 0;
+}
+
+.portal-wrapper {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+main {
+  flex: 1;
+}
+
+/* =========================================
+   ENCABEZADO CORPORATIVO
+   ========================================= */
+.canon-header {
+  background: linear-gradient(
+    135deg,
+    var(--canon-red) 0%,
+    var(--canon-red-dark) 100%
+  );
+  color: #ffffff;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.12);
+  z-index: 1030;
+}
+
+.logo-canon {
+  height: 30px;
+  width: auto;
+  filter: brightness(0) invert(1);
+}
+
+.header-divider {
+  width: 1px;
+  height: 28px;
+  background-color: rgba(255, 255, 255, 0.3);
+}
+
+.header-title {
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.header-subtitle {
+  font-size: 0.78rem;
+  opacity: 0.85;
+}
+
+.header-search-wrapper {
+  min-width: 290px;
+}
+
+.header-search-wrapper .input-group {
+  border-radius: 50px;
+  overflow: hidden;
+  background: #ffffff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+/* =========================================
+   CARRUSEL DE NOTICIAS Y EVENTOS
+   ========================================= */
+.section-heading {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #1e293b;
+}
+
+.news-carousel {
+  height: 255px;
+  background-color: var(--canon-dark);
+}
+
+.news-slide {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  background: linear-gradient(135deg, #2b0909 0%, #1a1d20 100%);
+  color: #ffffff;
+  padding: 2rem 4.5rem;
+}
+
+.news-bg-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  z-index: 0;
+}
+
+.news-slide::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(20, 22, 25, 0.92) 0%,
+    rgba(20, 22, 25, 0.72) 55%,
+    rgba(20, 22, 25, 0.3) 100%
+  );
+  z-index: 1;
+}
+
+.news-content {
+  position: relative;
+  z-index: 2;
+  max-width: 640px;
+}
+
+.news-badge {
+  display: inline-block;
+  background-color: var(--canon-red);
+  color: #ffffff;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 0.3rem 0.75rem;
+  border-radius: 50px;
+  margin-bottom: 0.7rem;
+}
+
+.news-title {
+  font-size: 1.55rem;
+  font-weight: 700;
+  line-height: 1.25;
+  margin-bottom: 0.5rem;
+}
+
+.news-description {
+  font-size: 0.92rem;
+  color: rgba(255, 255, 255, 0.88);
+  margin-bottom: 1.1rem;
+}
+
+.carousel-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 3;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(4px);
+  transition: background 0.2s ease;
+}
+
+.carousel-nav:hover {
+  background: rgba(204, 0, 0, 0.85);
+}
+
+.carousel-nav.prev {
+  left: 14px;
+}
+
+.carousel-nav.next {
+  right: 14px;
+}
+
+.carousel-dots {
+  position: absolute;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 3;
+  display: flex;
+  gap: 8px;
+}
+
+.carousel-dots .dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255, 255, 255, 0.45);
+  padding: 0;
+  transition: all 0.2s ease;
+}
+
+.carousel-dots .dot.active {
+  width: 22px;
+  border-radius: 10px;
+  background: #ffffff;
+}
+
+/* =========================================
+   PÍLDORAS DE FILTRO POR ÁREA
+   ========================================= */
+.filter-pill {
+  border: 1px solid var(--card-border);
+  background: #ffffff;
+  color: #475569;
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 0.45rem 1rem;
+  border-radius: 50px;
+  transition: all 0.2s ease;
+  cursor: pointer;
+}
+
+.filter-pill:hover {
+  border-color: var(--canon-red);
+  color: var(--canon-red);
+}
+
+.filter-pill.active {
+  background-color: var(--canon-red);
+  border-color: var(--canon-red);
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(204, 0, 0, 0.22);
+}
+
+/* =========================================
+   TARJETAS DE SISTEMAS
+   ========================================= */
+.category-title {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #1e293b;
+  margin-bottom: 1rem;
+  padding-left: 0.75rem;
+  border-left: 4px solid var(--canon-red);
+}
+
+.link-card {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  background: #ffffff;
+  border: 1px solid var(--card-border);
+  border-radius: 12px;
+  padding: 0.95rem 1.1rem;
+  text-decoration: none;
+  color: #1e293b;
+  height: 100%;
+  transition: all 0.2s ease;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+}
+
+.link-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--canon-red);
+  box-shadow: 0 8px 18px rgba(204, 0, 0, 0.1);
+}
+
+.link-card:hover .link-title {
+  color: var(--canon-red);
+}
+
+.icon-container {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  border-radius: 10px;
+  background-color: rgba(204, 0, 0, 0.08);
+  color: var(--canon-red);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+  transition: all 0.2s ease;
+}
+
+.link-card:hover .icon-container {
+  background-color: var(--canon-red);
+  color: #ffffff;
+}
+
+.link-card.is-upcoming {
+  opacity: 0.78;
+}
+
+.link-card.is-upcoming .icon-container {
+  background-color: #f1f5f9;
+  color: #64748b;
+}
+
+.link-title {
+  margin: 0;
+  font-weight: 600;
+  font-size: 0.94rem;
+  color: #1e293b;
+  transition: color 0.2s ease;
+}
+
+.link-subtitle {
+  margin: 0.15rem 0 0;
+  font-size: 0.78rem;
+  color: #64748b;
+}
+
+/* =========================================
+   BOTÓN FLOTANTE Y MODAL
+   ========================================= */
+.floating-help-btn {
+  position: fixed;
+  bottom: 22px;
+  right: 24px;
+  z-index: 1020;
+  background: #ffffff;
+  color: #1e293b;
+  border: 1px solid var(--card-border);
+  padding: 0.6rem 1.15rem;
+  border-radius: 50px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: all 0.2s ease;
+}
+
+.floating-help-btn:hover {
+  transform: translateY(-2px);
+  border-color: var(--canon-red);
+  color: var(--canon-red);
+}
+
+.modal-backdrop-custom {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.55);
+  z-index: 1050;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+
+.modal-box {
+  background: #ffffff;
+  border-radius: 1.25rem;
+  padding: 2rem;
+  max-width: 420px;
+  width: 100%;
+  text-align: center;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+}
+
+.modal-icon-circle {
+  width: 70px;
+  height: 70px;
+  border-radius: 50%;
+  background: rgba(204, 0, 0, 0.1);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+footer {
+  background-color: #ffffff;
+  border-top: 1px solid var(--card-border);
+  text-align: center;
+  padding: 1rem;
+  font-size: 0.85rem;
+  color: #64748b;
+}
+
+@media (max-width: 768px) {
+  .header-search-wrapper {
+    width: 100%;
+  }
+  .news-carousel {
+    height: 280px;
+  }
+  .news-slide {
+    padding: 1.75rem 3rem;
+  }
+  .news-title {
+    font-size: 1.25rem;
+  }
+}

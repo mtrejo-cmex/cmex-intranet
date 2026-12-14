@@ -1,0 +1,31 @@
+# Variables de entorno y credenciales
+.env
+.env.*
+!.env.example
+
+# Dependencias y builds
+node_modules/
+dist/
+build/
+.vite/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+
+# Archivos subidos dinámicamente y datos locales de BD
+backend/uploads/*
+!backend/uploads/.gitkeep
+postgres_data/
+*.sql
+*.dump
+
+# Sistema operativo y editores
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
