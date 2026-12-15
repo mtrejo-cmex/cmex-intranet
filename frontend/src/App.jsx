@@ -15,6 +15,7 @@ export default function App() {
   const [busqueda, setBusqueda] = useState('');
   const [categoriaActiva, setCategoriaActiva] = useState('todos');
   const [modalModulo, setModalModulo] = useState(null);
+  const [imagenAmpliada, setImagenAmpliada] = useState(null);
 
   // 1. Cargar eventos vigentes desde FastAPI / PostgreSQL
   useEffect(() => {
@@ -35,16 +36,26 @@ export default function App() {
       .catch(() => setEventos([]));
   }, []);
 
-  // 2. Autoplay del carrusel cada 6 segundos
+  // 2. Autoplay del carrusel cada 6 segundos (se pausa si hay imagen ampliada)
   useEffect(() => {
-    if (eventos.length <= 1) return;
+    if (eventos.length <= 1 || imagenAmpliada) return;
     const timer = setInterval(() => {
       setSlideActual((prev) => (prev + 1) % eventos.length);
     }, 6000);
     return () => clearInterval(timer);
-  }, [eventos.length]);
+  }, [eventos.length, imagenAmpliada]);
 
-  // 3. Filtrado combinado (Buscador + Píldora de Categoría)
+  // 3. Cerrar visor de imagen con tecla Escape
+  useEffect(() => {
+    if (!imagenAmpliada) return;
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') setImagenAmpliada(null);
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [imagenAmpliada]);
+
+  // 4. Filtrado combinado (Buscador + Píldora de Categoría)
   const sistemasFiltrados = useMemo(() => {
     const query = normalizarTexto(busqueda.trim());
     return SISTEMAS.filter((sis) => {
@@ -85,6 +96,9 @@ export default function App() {
     if (ruta.startsWith('http://') || ruta.startsWith('https://')) return ruta;
     return `${import.meta.env.BASE_URL}${ruta.replace(/^\//, '')}`;
   };
+
+  const eventoActivo = eventos[slideActual];
+  const imagenSlideUrl = resolverImagen(eventoActivo?.imagen);
 
   return (
     <div className="portal-wrapper">
@@ -141,30 +155,51 @@ export default function App() {
               Noticias y Eventos Relevantes
             </h2>
             <div className="news-carousel position-relative rounded-4 overflow-hidden shadow-sm">
-              <div className="news-slide">
-                {eventos[slideActual]?.imagen && (
-                  <img
-                    src={resolverImagen(eventos[slideActual].imagen)}
-                    alt={eventos[slideActual].titulo}
-                    className="news-bg-img"
-                  />
+              <div
+                className={`news-slide ${imagenSlideUrl ? 'news-slide-clickable' : ''}`}
+                onClick={() => {
+                  if (imagenSlideUrl) {
+                    setImagenAmpliada({
+                      src: imagenSlideUrl,
+                      titulo: eventoActivo.titulo,
+                      categoria: eventoActivo.categoria,
+                    });
+                  }
+                }}
+                title={
+                  imagenSlideUrl
+                    ? 'Haz clic para ver la imagen en tamaño completo'
+                    : undefined
+                }
+              >
+                {imagenSlideUrl && (
+                  <>
+                    <img
+                      src={imagenSlideUrl}
+                      alt={eventoActivo.titulo}
+                      className="news-bg-img"
+                    />
+                    <span className="news-zoom-hint">
+                      <i className="bi bi-arrows-fullscreen me-1" /> Ampliar
+                    </span>
+                  </>
                 )}
+
                 <div className="news-content">
-                  <span className="news-badge">
-                    {eventos[slideActual]?.categoria}
-                  </span>
-                  <h3 className="news-title">{eventos[slideActual]?.titulo}</h3>
+                  <span className="news-badge">{eventoActivo?.categoria}</span>
+                  <h3 className="news-title">{eventoActivo?.titulo}</h3>
                   <p className="news-description">
-                    {eventos[slideActual]?.descripcion}
+                    {eventoActivo?.descripcion}
                   </p>
-                  {eventos[slideActual]?.url && (
+                  {eventoActivo?.url && (
                     <a
-                      href={eventos[slideActual].url}
+                      href={eventoActivo.url}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="btn btn-light btn-sm fw-semibold px-3 py-2 rounded-pill"
+                      onClick={(e) => e.stopPropagation()}
                     >
-                      {eventos[slideActual].textoBoton || 'Ver detalles'}{' '}
+                      {eventoActivo.textoBoton || 'Ver detalles'}{' '}
                       <i className="bi bi-arrow-right ms-1" />
                     </a>
                   )}
@@ -282,6 +317,43 @@ export default function App() {
         <i className="bi bi-headset me-2 text-danger" />
         Mesa de Ayuda TI
       </a>
+
+      {/* VISOR DE IMAGEN EN TAMAÑO COMPLETO (LIGHTBOX) */}
+      {imagenAmpliada && (
+        <div
+          className="lightbox-backdrop"
+          onClick={() => setImagenAmpliada(null)}
+          role="dialog"
+          aria-modal="true"
+        >
+          <div
+            className="lightbox-container"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              className="btn btn-light btn-sm rounded-circle lightbox-close-btn shadow"
+              onClick={() => setImagenAmpliada(null)}
+              aria-label="Cerrar vista ampliada"
+            >
+              <i className="bi bi-x-lg" />
+            </button>
+
+            <img
+              src={imagenAmpliada.src}
+              alt={imagenAmpliada.titulo}
+              className="lightbox-img rounded-3 shadow-lg"
+            />
+
+            <div className="lightbox-caption text-white text-center mt-2">
+              <span className="badge bg-danger me-2">
+                {imagenAmpliada.categoria}
+              </span>
+              <span className="small fw-semibold">{imagenAmpliada.titulo}</span>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* MODAL MÓDULO EN CONSTRUCCIÓN */}
       {modalModulo && (
